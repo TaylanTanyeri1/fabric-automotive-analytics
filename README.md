@@ -11,10 +11,13 @@ An end-to-end analytics solution on **Microsoft Fabric** that puts the Turkish p
 
 ## Architecture
 
-```
-NHTSA zip ──► Pipeline ──► lh_bronze ──► PySpark ──► lh_silver ──┐
-                                                                 ├──► wh_gold ──► Direct Lake ──► Power BI
-TÜİK Excel ──► manual upload ──► lh_bronze ──► Dataflow Gen2 ──► lh_silver
+```mermaid
+flowchart LR
+    N[NHTSA zip] --> P[Data Pipeline] --> B[(lh_bronze)]
+    T[TÜİK Excel] -- manual upload --> B
+    B -- PySpark --> S[(lh_silver)]
+    B -- Dataflow Gen2 --> S
+    S --> G[(wh_gold)] --> M[Direct Lake] --> R[Power BI]
 ```
 
 | Layer | Fabric item | What it does |
@@ -48,6 +51,7 @@ Recall counts are **not normalized by sales volume**, so they do not rank brand 
 | [TÜİK](https://veriportali.tuik.gov.tr) | Car registrations by brand in Turkey |
 
 - TÜİK data is a **single month per year**, not annual totals: December 2023, December 2024, December 2025 and October 2026. Brands are compared by market share; seasonality can still affect the comparison.
+- TÜİK lists some brands under "Other" (Diğer). A blank brand-year in the report means it was not published separately, not that it had no registrations.
 - US recalls do not describe the exact models sold in Turkey.
 
 ## Lessons learned

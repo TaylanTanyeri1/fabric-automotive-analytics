@@ -11,10 +11,13 @@
 
 ## Mimari
 
-```
-NHTSA zip ──► Pipeline ──► lh_bronze ──► PySpark ──► lh_silver ──┐
-                                                                 ├──► wh_gold ──► Direct Lake ──► Power BI
-TÜİK Excel ──► elle yükleme ──► lh_bronze ──► Dataflow Gen2 ──► lh_silver
+```mermaid
+flowchart LR
+    N[NHTSA zip] --> P[Data Pipeline] --> B[(lh_bronze)]
+    T[TÜİK Excel] -- elle yükleme --> B
+    B -- PySpark --> S[(lh_silver)]
+    B -- Dataflow Gen2 --> S
+    S --> G[(wh_gold)] --> M[Direct Lake] --> R[Power BI]
 ```
 
 | Katman | Fabric bileşeni | Ne yapıyor |
@@ -48,6 +51,7 @@ Geri çağırma sayıları **satış adedine oranlanmamıştır**, bu yüzden ma
 | [TÜİK](https://veriportali.tuik.gov.tr) | Türkiye'de markaya göre otomobil kayıtları |
 
 - TÜİK verisi yıllık toplam değil, **her yıldan tek bir ay**: Aralık 2023, Aralık 2024, Aralık 2025 ve Ekim 2026. Markalar pazar payıyla karşılaştırılır; mevsimsellik yine de etkileyebilir.
+- TÜİK bazı markaları "Diğer" altında toplar. Raporda bir markanın bir yılının boş olması, o marka ayrı yayımlanmamış demektir; hiç kayıt olmadığı anlamına gelmez.
 - ABD geri çağırmaları Türkiye'de satılan modelleri birebir temsil etmez.
 
 ## Öğrenilenler
