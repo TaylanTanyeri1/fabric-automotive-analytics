@@ -1,0 +1,30 @@
+DEFINE
+    MEASURE fact_registration[Registrations] =
+        SUM ( fact_registration[registrations] )
+
+    MEASURE fact_registration[Market Share] =
+        DIVIDE (
+            [Registrations],
+            CALCULATE ( [Registrations], REMOVEFILTERS ( dim_brand ) )
+        )
+
+    MEASURE fact_registration[Share Change pp] =
+        VAR CurrentYear = YEAR ( MAX ( fact_registration[date] ) )
+        VAR CurrentShare =
+            CALCULATE ( [Market Share], dim_date[year] = CurrentYear )
+        VAR PreviousShare =
+            CALCULATE ( [Market Share], dim_date[year] = CurrentYear - 1 )
+        RETURN
+            IF (
+                NOT ISBLANK ( CurrentShare ) && NOT ISBLANK ( PreviousShare ),
+                ( CurrentShare - PreviousShare ) * 100
+            )
+
+    MEASURE fact_recall[Recall Campaigns] =
+        DISTINCTCOUNT ( fact_recall[campaign_id] )
+
+EVALUATE
+    SUMMARIZECOLUMNS (
+        dim_date[year],
+        "Registrations", [Registrations]
+    )
